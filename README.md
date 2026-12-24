@@ -48,9 +48,12 @@ architecture to improve the learning and execution of these tasks.
       smoother and more accurate trajectories.
     - **Purpose**: This technique addresses the potential issue of abrupt changes between action chunks and ensures
       smoother transitions by incorporating new observations continuously and averaging the predicted actions.
-    - **Implementation**: The policy is queried at each timestep, producing overlapping chunks of actions. These
-      predicted actions are then combined using an exponential weighting scheme, which prioritizes more recent
-      predictions but still takes older ones into account.
+    - **In the ACT paper**: The policy is queried at each timestep, producing overlapping chunks of actions. The
+      predictions for each timestep are averaged with exponential weights `w_i = exp(-m * i)`, where `w_0` is the weight
+      of the oldest prediction. Older predictions therefore count the most
+      ([Zhao et al., section IV-A](https://arxiv.org/abs/2304.13705)).
+    - **In this repository**: Temporal ensembling is not implemented, and `use_temporal_aggregation` is `false` in
+      `configs/policy/act.yaml`. The policy runs each chunk of 100 actions in full before predicting the next one.
 
 ### ACT Workflow
 
@@ -69,8 +72,8 @@ architecture to improve the learning and execution of these tasks.
 3. **Inference**:
     - During execution, the policy generates action sequences based on the current observation and the mean of the prior
       distribution of `z`.
-    - Temporal ensembling is applied to combine predictions from overlapping action chunks, ensuring smooth and precise
-      motion.
+    - The policy predicts a chunk of 100 actions and runs all of them before observing the scene again. Temporal
+      ensembling is not applied.
 
 ### ACT Advantages
 
@@ -78,8 +81,8 @@ architecture to improve the learning and execution of these tasks.
   not compound as rapidly.
 - **Handling of Non-Markovian Behavior**: Action chunking can manage pauses and other non-Markovian behaviors in human
   demonstrations, improving the robustness of the policy.
-- **Smooth and Precise Actions**: Temporal ensembling helps in producing smooth and accurate actions, which are crucial
-  for fine-grained manipulation tasks.
+- **Smooth and Precise Actions**: When used, temporal ensembling helps in producing smooth and accurate actions, which
+  are crucial for fine-grained manipulation tasks. This repository does not use it.
 
 ### Training
 
